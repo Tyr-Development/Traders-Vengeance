@@ -34,7 +34,7 @@ public final class VendettaCommands {
             .then(action("accuse")));
     }
 
-    static LiteralArgumentBuilder<CommandSourceStack> action(String action) {
+    private static LiteralArgumentBuilder<CommandSourceStack> action(String action) {
         // Both arguments accept UUIDs. Resolve them first without requiring a connected player.
         return Commands.literal(action)
             .then(Commands.argument("uuid", UuidArgument.uuid())

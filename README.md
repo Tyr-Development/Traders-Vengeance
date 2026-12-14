@@ -126,7 +126,16 @@ Test in a disposable save after an owner-authorized test build:
 - Confirm a still-targeting Iron's Priest does not re-accuse the player every tick
   immediately after Hero of the Village, including across a chunk reload. A
   genuinely new Priest attack target should count as a new offense.
-- Exercise operator pardon and make sure combat stops even after reloading chunks.
+- With two clean test players, use a level 2 operator to run
+  `/tradersvengence accuse @s`. Check that `status` by your name and by
+  `@p` from your position show the same UUID and that the other player is
+  unaffected. Run `pardon @s`, check status again and verify retaliation
+  stops even after reloading chunks.
+- Check online name completion. With one test player disconnected, use
+  their UUID for accuse, status and pardon. Reconnect and check the pardon
+  persisted. Try a missing name, an empty selector, an entity that is not a
+  player, unrestricted `@a` and a nonoperator. Each must fail without
+  changing either record.
 - Confirm villager trading and schedules return to normal for non-offenders.
 
 Reconciliation merges only reviewed source, metadata provenance and module
