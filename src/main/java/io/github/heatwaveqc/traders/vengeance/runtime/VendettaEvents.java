@@ -83,9 +83,14 @@ public final class VendettaEvents {
      */
     public static void onDefenderHurt(LivingDamageEvent.Post event) {
         if (!VengeanceRules.isActualHealthDamage(event.getNewDamage())
-            || !(event.getEntity() instanceof IronGolem)
-            || !(event.getEntity().level() instanceof ServerLevel level)
+            || !(event.getEntity() instanceof IronGolem golem)
+            || !(golem.level() instanceof ServerLevel level)
             || !(event.getSource().getEntity() instanceof ServerPlayer attacker)) {
+            return;
+        }
+        // Infinity Cave assigns anger on spawn. Retaliation alone never exempts a village guardian.
+        if (golem.getTags().contains("ic.ability")
+            && (golem.getTarget() == attacker || golem.isAngryAt(attacker))) {
             return;
         }
         accuse(level, attacker, "attacked an iron golem");
