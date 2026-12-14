@@ -57,8 +57,10 @@ Isolated NeoForge 1.21.1 / Java 21 source module, selectively reconciled from dr
   Repeated Priest targeting is tracked per-priest, so the same ongoing target
   does not instantly restore the blacklist after a pardon. New Priest target
   acquisition can still count as a fresh offense.
-- Operator commands: `/tradersvengence status <UUID>`,
-  `/tradersvengence pardon <UUID>`, `/tradersvengence accuse <UUID>`.
+- Operators can use `/tradersvengence status <player>`, `/tradersvengence pardon <player>`
+  and `/tradersvengence accuse <player>`. Supply an online player name, a single-player
+  selector such as `@s` or `@p`, or a UUID even when the player is offline.
+  For example, `/tradersvengence pardon @s` clears your own entry.
 
 ## Known limitations / testing blockers
 1. **Source-only upgrade:** the new `WanderingTraderSpawnerMixin` redirects the native
