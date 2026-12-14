@@ -12,8 +12,9 @@ Isolated NeoForge 1.21.1 / Java 21 source module, selectively reconciled from dr
   The following offense triggers share the same permanent record and admin pardon:
   (1) player kills a wandering trader; (2) a villager receives vanilla
   `VILLAGER_HURT` or `VILLAGER_KILLED` reputation for a responsible player;
-  (3) player deals actual health damage to an iron golem; (4) an Iron's
-  `irons_spellbooks:priest` takes a player as its current attack target.
+  (3) player deals actual health damage to an iron golem, except when defending
+  against an Infinity Cave encounter golem targeting or angry at that player;
+  (4) an `irons_spellbooks:priest` takes a player as its current attack target.
   The villager reputation signal is observed by a narrow Mixin on
   `Villager.onReputationEventFrom`; **vanilla gossip and prices are unchanged**.
   A narrowly scoped villager death fallback captures kills with no nearby
@@ -108,6 +109,12 @@ Test in a disposable save after an owner-authorized test build:
   be applied. Confirm vanilla villager reputation events trigger our blacklist
   and ordinary gossip and price changes are still vanilla. Confirm no double-penalties to gossip, while golem
   assault is caught even without a villager present.
+- With a clean player, let an Infinity Cave golem target you before attacking.
+  Check status after the first hit and the killing blow. Neither should add a
+  vendetta. Repeat with a second player striking a golem hostile only to the
+  first. The second player should be recorded. Verify an existing vendetta
+  survives self-defense, ordinary guardian retaliation never excuses an assault,
+  and nearby lava deaths still trigger the separate proximity rule.
 - Spawn a pillager or zombie alongside a villager; confirm the villager only
   retaliates after being attacked (not on seeing the mob), fires its pistol at the actual attacker, and doesn't attack nearby unrelated mobs.
   Confirm multiple villagers do NOT automatically join another villager's
