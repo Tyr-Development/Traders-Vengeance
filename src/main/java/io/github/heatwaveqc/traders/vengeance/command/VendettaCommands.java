@@ -1,14 +1,15 @@
 package io.github.heatwaveqc.traders.vengeance.command;
 
-import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import io.github.heatwaveqc.traders.vengeance.runtime.GolemMinigunEvents;
 import io.github.heatwaveqc.traders.vengeance.state.TraderBlacklist;
 import java.util.UUID;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
-import net.minecraft.world.entity.animal.IronGolem;
-import io.github.heatwaveqc.traders.vengeance.runtime.GolemMinigunEvents;
+import net.minecraft.commands.arguments.UuidArgument;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.animal.IronGolem;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 
 /** Operator-only test and recovery surface. Accepts offline player UUIDs. */
@@ -28,30 +29,22 @@ public final class VendettaCommands {
                         ctx.getSource().sendSuccess(() -> Component.literal(GolemMinigunEvents.describe(golem)), false);
                         return 1;
                     })))
-            .then(Commands.literal("status")
-                .then(Commands.argument("uuid", StringArgumentType.word())
-                    .executes(ctx -> apply(ctx.getSource().getLevel(),
-                        StringArgumentType.getString(ctx, "uuid"), "status", ctx.getSource()))))
-            .then(Commands.literal("pardon")
-                .then(Commands.argument("uuid", StringArgumentType.word())
-                    .executes(ctx -> apply(ctx.getSource().getLevel(),
-                        StringArgumentType.getString(ctx, "uuid"), "pardon", ctx.getSource()))))
-            .then(Commands.literal("accuse")
-                .then(Commands.argument("uuid", StringArgumentType.word())
-                    .executes(ctx -> apply(ctx.getSource().getLevel(),
-                        StringArgumentType.getString(ctx, "uuid"), "accuse", ctx.getSource())))));
+            .then(action("status"))
+            .then(action("pardon"))
+            .then(action("accuse")));
     }
 
-    private static int apply(ServerLevel level, String raw, String action,
-                             net.minecraft.commands.CommandSourceStack source) {
-        final UUID uuid;
-        try {
-            uuid = UUID.fromString(raw);
-        } catch (IllegalArgumentException exception) {
-            source.sendFailure(Component.literal("Expected a player UUID; got: " + raw));
-            return 0;
-        }
-        TraderBlacklist list = TraderBlacklist.get(level);
+    private static LiteralArgumentBuilder<CommandSourceStack> action(String action) {
+        // Both arguments accept UUIDs. Resolve them first without requiring a connected player.
+        return Commands.literal(action)
+            .then(Commands.argument("uuid", UuidArgument.uuid())
+                .executes(ctx -> apply(ctx.getSource(), UuidArgument.getUuid(ctx, "uuid"), action)))
+            .then(Commands.argument("player", EntityArgument.player())
+                .executes(ctx -> apply(ctx.getSource(), EntityArgument.getPlayer(ctx, "player").getUUID(), action)));
+    }
+
+    private static int apply(CommandSourceStack source, UUID uuid, String action) {
+        TraderBlacklist list = TraderBlacklist.get(source.getLevel());
         boolean result = switch (action) {
             case "pardon" -> list.pardon(uuid);
             case "accuse" -> list.accuse(uuid);
