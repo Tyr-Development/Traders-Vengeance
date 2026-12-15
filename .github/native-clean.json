@@ -58,7 +58,7 @@
     "verified_at": "2026-12-05T19:03:35Z"
   },
   "caller": "native-clean.yml",
-  "candidate_workflow_blob": "941db2d344f07878d6d37bff7006770fc6528e2f",
+  "candidate_workflow_blob": "e514f33c85688936fd7580a49fcdf6cd2f03de62",
   "integrator_ids": [
     22598785
   ],
@@ -83,7 +83,7 @@
           "Classify exact candidate and verify full baseline"
         ],
         "workflow": "module-ci.yml",
-        "workflow_blob": "941db2d344f07878d6d37bff7006770fc6528e2f",
+        "workflow_blob": "e514f33c85688936fd7580a49fcdf6cd2f03de62",
         "workflow_id": 437550155,
         "allowed_skipped_steps": [
           "Retain Markdown-only validation evidence",
@@ -106,7 +106,7 @@
           "Preserve natural spawn-only rules, summon exemption and goal deduplication"
         ],
         "workflow": "module-ci.yml",
-        "workflow_blob": "941db2d344f07878d6d37bff7006770fc6528e2f",
+        "workflow_blob": "e514f33c85688936fd7580a49fcdf6cd2f03de62",
         "workflow_id": 437550155
       }
     ],
