@@ -11,6 +11,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -27,6 +28,7 @@ public final class NpcPistolLayer<T extends AbstractVillager> extends RenderLaye
             T defender, float limbSwing, float limbSwingAmount, float partialTick,
             float ageInTicks, float netHeadYaw, float headPitch) {
         if (defender.isInvisible() || defender.isSleeping()) return;
+        if (defender instanceof Villager && !defender.isAggressive()) return;
         Minecraft mc = Minecraft.getInstance();
         var model = mc.getModelManager().getModel(MODEL);
         if (model == mc.getModelManager().getMissingModel()) return;
@@ -37,6 +39,9 @@ public final class NpcPistolLayer<T extends AbstractVillager> extends RenderLaye
             if (defender.isBaby()) poses.scale(0.65F, 0.65F, 0.65F);
             poses.mulPose(Axis.YP.rotationDegrees(netHeadYaw));
             poses.mulPose(Axis.XP.rotationDegrees(headPitch - 12F * defender.getAttackAnim(partialTick)));
+            // Item Y points up, entity model Y points down. Roll about the barrel
+            // after aiming to keep the muzzle forward and put the grip below it.
+            if (defender instanceof Villager) poses.mulPose(Axis.ZP.rotationDegrees(180F));
             // The donor third-person transform shrinks the model to 0.1658; use
             // explicit NPC model-space scaling and avoid applying it a second time.
             poses.scale(0.45F, 0.45F, 0.45F);

@@ -13,6 +13,7 @@ import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.npc.Villager;
 
 /** Server-authoritative NPC combat. No actual obtainable item, ammo or player firing API. */
 public final class NpcPistolGoal extends Goal {
@@ -34,10 +35,19 @@ public final class NpcPistolGoal extends Goal {
     @Override public boolean canUse() { return allowed(defender.getTarget()); }
     @Override public boolean canContinueToUse() { return allowed(defender.getTarget()); }
     @Override public boolean requiresUpdateEveryTick() { return true; }
-    @Override public void stop() { defender.getNavigation().stop(); }
+    // Vanilla synchronizes the aggression bit to current and newly tracking clients.
+    @Override public void stop() {
+        if (defender instanceof Villager) defender.setAggressive(false);
+        defender.getNavigation().stop();
+    }
     @Override public void tick() {
         LivingEntity target = defender.getTarget();
-        if (!allowed(target)) return;
+        boolean engaged = allowed(target);
+        if (defender instanceof Villager villager) {
+            boolean drawn = engaged && !villager.isTrading();
+            if (villager.isAggressive() != drawn) villager.setAggressive(drawn);
+        }
+        if (!engaged) return;
         defender.getLookControl().setLookAt(target, 30F, 30F);
         boolean ready = defender.distanceToSqr(target) <= PistolCycle.RANGE * PistolCycle.RANGE
             && defender.getSensing().hasLineOfSight(target);
