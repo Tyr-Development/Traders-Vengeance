@@ -10,9 +10,9 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.damagesource.DamageTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.minecraft.world.entity.animal.horse.Llama;
@@ -21,6 +21,7 @@ import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.npc.WanderingTrader;
+import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
@@ -39,26 +40,27 @@ public final class VendettaEvents {
 
     public static void accuse(ServerLevel level, ServerPlayer offender, String reason) {
         if (TraderBlacklist.get(level).accuse(offender.getUUID())) {
-            TradersVengeance.LOGGER.info("Player {} permanently blacklisted: {}",
+            offender.sendSystemMessage(Component.translatable("message.traders_vengeance.accused", reason));
+            TradersVengeance.LOGGER.info("Player {} blacklisted: {}",
                 offender.getGameProfile().getName(), reason);
+        }
+    }
+
+    private static boolean isCaveEncounter(IronGolem golem) {
+        return golem.getTags().contains("ic.ability");
+    }
+
+    public static void onGuardianDamageCheck(EntityInvulnerabilityCheckEvent event) {
+        if (event.getEntity() instanceof IronGolem golem
+            && event.getSource().is(DamageTypeTags.IS_FIRE)
+            && !golem.isPlayerCreated() && !isCaveEncounter(golem)) {
+            event.setInvulnerable(true);
         }
     }
 
     public static void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity().level() instanceof ServerLevel level)) {
             return;
-        }
-
-        if (event.getEntity() instanceof IronGolem golem
-            && event.getSource().is(DamageTypes.LAVA)) {
-            for (ServerPlayer player : level.players()) {
-                if (VengeanceRules.withinGolemVendettaRadius(
-                    player.getX() - golem.getX(),
-                    player.getY() - golem.getY(),
-                    player.getZ() - golem.getZ())) {
-                    accuse(level, player, "near iron golem killed by lava");
-                }
-            }
         }
 
         if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) {
@@ -89,7 +91,7 @@ public final class VendettaEvents {
             return;
         }
         // Infinity Cave assigns anger on spawn. Retaliation alone never exempts a village guardian.
-        if (golem.getTags().contains("ic.ability")
+        if (isCaveEncounter(golem)
             && (golem.getTarget() == attacker || golem.isAngryAt(attacker))) {
             return;
         }
@@ -121,7 +123,7 @@ public final class VendettaEvents {
             if (previous != null) data.remove(LAST_PRIEST_TARGET);
         } else if (VengeanceRules.isNewPriestTarget(previous, current)) {
             data.putUUID(LAST_PRIEST_TARGET, current);
-            accuse(level, player, "newly targeted by Iron's Priest");
+            accuse(level, player, "drew the hostility of a priest");
         }
     }
 

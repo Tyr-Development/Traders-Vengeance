@@ -30,8 +30,8 @@ public abstract class VillagerReputationMixin {
             && culprit instanceof ServerPlayer player) {
             VendettaEvents.accuse(level, player,
                 eventType == ReputationEventType.VILLAGER_HURT
-                    ? "hurt a villager (vanilla reputation)"
-                    : "killed a villager (vanilla reputation)");
+                    ? "hurt a villager"
+                    : "killed a villager");
         }
     }
 }

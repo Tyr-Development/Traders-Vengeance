@@ -15,6 +15,10 @@ Isolated NeoForge 1.21.1 / Java 21 source module, selectively reconciled from dr
   (3) player deals actual health damage to an iron golem, except when defending
   against an Infinity Cave encounter golem targeting or angry at that player;
   (4) an `irons_spellbooks:priest` takes a player as its current attack target.
+  Only a newly accused player gets a message explaining the offense.
+- Village iron golems ignore damage tagged `minecraft:is_fire`. Player-built
+  golems and Infinity Cave encounters retain their normal damage rules.
+  Standing near a dying golem never makes a player guilty.
   The villager reputation signal is observed by a narrow Mixin on
   `Villager.onReputationEventFrom`; **vanilla gossip and prices are unchanged**.
   A narrowly scoped villager death fallback captures kills with no nearby
@@ -113,8 +117,12 @@ Test in a disposable save after an owner-authorized test build:
   Check status after the first hit and the killing blow. Neither should add a
   vendetta. Repeat with a second player striking a golem hostile only to the
   first. The second player should be recorded. Verify an existing vendetta
-  survives self-defense, ordinary guardian retaliation never excuses an assault,
-  and nearby lava deaths still trigger the separate proximity rule.
+  survives self-defense and ordinary guardian retaliation never excuses an assault.
+- Compare a village guardian, a player-built golem and an Infinity Cave encounter
+  before and after reload. Only the guardian gets new protection from lava,
+  campfires and burning. Check ordinary hits still hurt, and that a fatal
+  environmental hit with two bystanders accuses neither. An actual assault
+  should tell only the offender why, once per vendetta.
 - Spawn a pillager or zombie alongside a villager; confirm the villager only
   retaliates after being attacked (not on seeing the mob), fires its pistol at the actual attacker, and doesn't attack nearby unrelated mobs.
   Confirm multiple villagers do NOT automatically join another villager's
