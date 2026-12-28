@@ -45,7 +45,7 @@ public final class VendettaEvents {
     public static void accuse(ServerLevel level, ServerPlayer offender, String reason) {
         if (TraderBlacklist.get(level).accuse(offender.getUUID())) {
             offender.sendSystemMessage(Component.translatable("message.traders_vengeance.accused",
-                reason, TraderBlacklist.SERVICE_GOAL));
+                reason, VengeanceRules.SERVICE_GOAL));
             TradersVengeance.LOGGER.info("Player {} blacklisted: {}",
                 offender.getGameProfile().getName(), reason);
         }
@@ -73,11 +73,11 @@ public final class VendettaEvents {
             return;
         }
         int count = TraderBlacklist.get(level).recordIllagerKill(player.getUUID());
-        if (count == TraderBlacklist.SERVICE_GOAL) {
+        if (count == VengeanceRules.SERVICE_GOAL) {
             player.sendSystemMessage(Component.translatable("message.traders_vengeance.service_complete", count));
         } else if (count > 0) {
             player.displayClientMessage(Component.translatable("message.traders_vengeance.service",
-                count, TraderBlacklist.SERVICE_GOAL), true);
+                count, VengeanceRules.SERVICE_GOAL), true);
         }
     }
 

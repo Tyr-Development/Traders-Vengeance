@@ -1,5 +1,6 @@
 package io.github.heatwaveqc.traders.vengeance.state;
 
+import io.github.heatwaveqc.traders.vengeance.runtime.VengeanceRules;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -16,7 +17,6 @@ public final class TraderBlacklist extends SavedData {
     private static final String NAME = "traders_vengeance_offenders";
     private static final SavedData.Factory<TraderBlacklist> FACTORY =
         new SavedData.Factory<>(TraderBlacklist::new, TraderBlacklist::load, null);
-    public static final int SERVICE_GOAL = 500;
     private final Map<UUID, Integer> offenders = new HashMap<>();
 
     public static TraderBlacklist get(ServerLevel anywhere) {
@@ -43,21 +43,13 @@ public final class TraderBlacklist extends SavedData {
         return false;
     }
 
-    /** Returns zero outside a vendetta, or the count including the final kill. */
     public int recordIllagerKill(UUID player) {
-        Integer count = offenders.get(player);
-        if (count == null) return 0;
-        int next = count + 1;
-        if (next == SERVICE_GOAL) {
-            pardon(player);
-        } else {
-            offenders.put(player, next);
-            setDirty();
-        }
-        return next;
+        int count = VengeanceRules.recordIllagerKill(offenders, player);
+        if (count > 0) setDirty();
+        return count;
     }
 
-    static TraderBlacklist load(CompoundTag tag, HolderLookup.Provider registries) {
+    private static TraderBlacklist load(CompoundTag tag, HolderLookup.Provider registries) {
         TraderBlacklist result = new TraderBlacklist();
         CompoundTag service = tag.getCompound("service");
         ListTag entries = tag.getList("offenders", Tag.TAG_STRING);
@@ -65,7 +57,7 @@ public final class TraderBlacklist extends SavedData {
             try {
                 String key = entries.getString(i);
                 int count = service.getInt(key);
-                result.offenders.put(UUID.fromString(key), count >= 0 && count < SERVICE_GOAL ? count : 0);
+                result.offenders.put(UUID.fromString(key), count >= 0 && count < VengeanceRules.SERVICE_GOAL ? count : 0);
             } catch (IllegalArgumentException ignored) {
                 // A malformed entry must not prevent the world loading.
             }
