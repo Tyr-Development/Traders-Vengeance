@@ -41,7 +41,7 @@ public final class NpcPistolLayer<T extends AbstractVillager> extends RenderLaye
             poses.mulPose(Axis.XP.rotationDegrees(headPitch - 12F * defender.getAttackAnim(partialTick)));
             // Item Y points up, entity model Y points down. Roll about the barrel
             // after aiming to keep the muzzle forward and put the grip below it.
-            if (defender instanceof Villager) poses.mulPose(Axis.ZP.rotationDegrees(180F));
+            poses.mulPose(Axis.ZP.rotationDegrees(180F));
             // The donor third-person transform shrinks the model to 0.1658; use
             // explicit NPC model-space scaling and avoid applying it a second time.
             poses.scale(0.45F, 0.45F, 0.45F);
