@@ -1,4 +1,5 @@
 {
+  "message.traders_vengeance.accused": "Trader’s Vengeance began because you %s.",
   "message.traders_vengeance.hero_pardon": "Your heroism has earned the villages' forgiveness. The vendetta is over.",
   "death.attack.traders_vengeance.minigun": "%1$s was gunned down by %2$s",
   "death.attack.traders_vengeance.minigun.player": "%1$s was gunned down whilst fighting %2$s",
