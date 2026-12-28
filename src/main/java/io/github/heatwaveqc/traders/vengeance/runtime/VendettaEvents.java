@@ -1,7 +1,6 @@
 package io.github.heatwaveqc.traders.vengeance.runtime;
 
 import io.github.heatwaveqc.traders.vengeance.TradersVengeance;
-import io.github.heatwaveqc.traders.vengeance.mixin.MobGoalsAccessor;
 import io.github.heatwaveqc.traders.vengeance.runtime.WantedPlayerTargetGoal;
 import io.github.heatwaveqc.traders.vengeance.runtime.WantedRangedAttackGoal;
 import io.github.heatwaveqc.traders.vengeance.state.TraderBlacklist;
@@ -157,15 +156,14 @@ public final class VendettaEvents {
 
         // Native player-created eligibility is independent from vendetta targeting.
         if (mob instanceof IronGolem golem) GolemMinigunEvents.attach(golem);
-        MobGoalsAccessor access = (MobGoalsAccessor) mob;
         // The same entity instance can re-enter on chunk changes/portals.
         // Inspect the entity's own GoalSelector instead of keeping global
         // strong/weak sets or adding duplicate attack goals on every join.
-        if (access.tradersVengeance$targetSelector().getAvailableGoals().stream()
+        if (mob.targetSelector.getAvailableGoals().stream()
                 .anyMatch(goal -> goal.getGoal() instanceof WantedPlayerTargetGoal)) {
             return;
         }
-        access.tradersVengeance$targetSelector().addGoal(1, new WantedPlayerTargetGoal(mob, level));
+        mob.targetSelector.addGoal(1, new WantedPlayerTargetGoal(mob, level));
 
         if (mob instanceof AbstractVillager villager) {
             // Existing blacklist and individual self-defense policy also applies to wandering traders.
@@ -175,10 +173,10 @@ public final class VendettaEvents {
                 follow.addTransientModifier(new AttributeModifier(PISTOL_RANGE_MODIFIER,
                     PistolCycle.RANGE - follow.getValue(), AttributeModifier.Operation.ADD_VALUE));
             }
-            access.tradersVengeance$targetSelector().addGoal(0, new VillagerSelfDefenseGoal(villager));
-            access.tradersVengeance$goalSelector().addGoal(2, new NpcPistolGoal(villager));
+            mob.targetSelector.addGoal(0, new VillagerSelfDefenseGoal(villager));
+            mob.goalSelector.addGoal(2, new NpcPistolGoal(villager));
         } else if (mob instanceof Llama && mob instanceof RangedAttackMob ranged) {
-            access.tradersVengeance$goalSelector().addGoal(2,
+            mob.goalSelector.addGoal(2,
                 new WantedRangedAttackGoal(ranged, 1.0, 50, 12.0F));
         }
         // Existing melee goals remain; non-player-created golems also receive the minigun goal.

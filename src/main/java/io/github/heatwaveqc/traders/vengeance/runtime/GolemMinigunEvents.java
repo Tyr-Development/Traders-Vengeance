@@ -1,6 +1,5 @@
 package io.github.heatwaveqc.traders.vengeance.runtime;
 
-import io.github.heatwaveqc.traders.vengeance.mixin.MobGoalsAccessor;
 import io.github.heatwaveqc.traders.vengeance.network.GolemVisualPayload;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +25,7 @@ public final class GolemMinigunEvents {
         if (!armed(golem)) {
             if (follow != null) follow.removeModifier(RANGE_MODIFIER);
             var goal = installedGoal(golem);
-            if (goal != null) ((MobGoalsAccessor) golem).tradersVengeance$goalSelector().removeGoal(goal);
+            if (goal != null) golem.goalSelector.removeGoal(goal);
             return;
         }
         // For non-player-created golems: raise the native follow range to at least
@@ -37,14 +36,14 @@ public final class GolemMinigunEvents {
             follow.addTransientModifier(new AttributeModifier(RANGE_MODIFIER,
                 MinigunBalance.RANGE - follow.getValue(), AttributeModifier.Operation.ADD_VALUE));
         }
-        GoalSelector goals = ((MobGoalsAccessor) golem).tradersVengeance$goalSelector();
+        GoalSelector goals = golem.goalSelector;
         if (goals.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof GolemMinigunGoal)) {
             // Vanilla melee remains available as fallback when the minigun cannot engage.
             goals.addGoal(0, new GolemMinigunGoal(golem));
         }
     }
     private static GolemMinigunGoal installedGoal(IronGolem golem) {
-        for (var wrapped : ((MobGoalsAccessor) golem).tradersVengeance$goalSelector().getAvailableGoals()) {
+        for (var wrapped : golem.goalSelector.getAvailableGoals()) {
             if (wrapped.getGoal() instanceof GolemMinigunGoal goal) return goal;
         }
         return null;
@@ -81,7 +80,7 @@ public final class GolemMinigunEvents {
     public static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof IronGolem golem)
                 || !(golem.level() instanceof ServerLevel) || !armed(golem)) return;
-        for (var wrapped : ((MobGoalsAccessor) golem).tradersVengeance$goalSelector().getAvailableGoals()) {
+        for (var wrapped : golem.goalSelector.getAvailableGoals()) {
             if (wrapped.getGoal() instanceof GolemMinigunGoal goal) {
                 boolean wasFiring = goal.firing();
                 boolean wasDeployed = goal.deployed();
