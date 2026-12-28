@@ -1,5 +1,10 @@
 {
-  "message.traders_vengeance.accused": "Trader’s Vengeance began because you %s.",
+  "item.traders_vengeance.pardon_scroll": "Pardon Scroll",
+  "message.traders_vengeance.no_vendetta": "You have no active vendetta. Keep the scroll for later.",
+  "message.traders_vengeance.scroll_used": "Trader’s Vengeance cleared.",
+  "message.traders_vengeance.service": "Service toward a pardon: %1$s/%2$s illagers defeated",
+  "message.traders_vengeance.service_complete": "You defeated %s illagers. Trader’s Vengeance cleared.",
+  "message.traders_vengeance.accused": "Trader’s Vengeance began because you %1$s. Earn Hero of the Village, defeat %2$s illagers or use a Pardon Scroll.",
   "message.traders_vengeance.hero_pardon": "Your heroism has earned the villages' forgiveness. The vendetta is over.",
   "death.attack.traders_vengeance.minigun": "%1$s was gunned down by %2$s",
   "death.attack.traders_vengeance.minigun.player": "%1$s was gunned down whilst fighting %2$s",

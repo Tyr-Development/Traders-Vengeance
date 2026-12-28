@@ -53,6 +53,14 @@ Isolated NeoForge 1.21.1 / Java 21 source module, selectively reconciled from dr
   world-generated village structure bounding footprint, permits launch. The
   native target, blacklist and pardon rules still apply. Rocket fires at most
   once per six seconds; minigun and melee remain. **No client/server QA yet.**
+- **Pardon Scroll** (`traders_vengeance:pardon_scroll`): give it away or keep it
+  until needed. Use it to clear your own vendetta. Only a successful pardon
+  spends a scroll. The pack supplies the shop offer.
+- **Service:** defeat 500 illagers during one vendetta. Native illagers and
+  members of `#minecraft:illager` count when the damage source credits you,
+  including your arrows. Each kill briefly shows progress. A repeat offense
+  keeps your count. Every pardon resets it. Neither service nor a scroll
+  grants Hero, removes Hunter Omen or changes village gossip.
 - **Automatic pardon:** a fresh application or renewal of Minecraft's
   `Hero of the Village` status effect clears that player's saved blacklist
   entry permanently; an existing Hero buff is not a blanket immunity to

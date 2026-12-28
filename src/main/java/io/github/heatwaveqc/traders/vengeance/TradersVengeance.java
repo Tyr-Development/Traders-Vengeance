@@ -7,6 +7,7 @@ import io.github.heatwaveqc.traders.vengeance.runtime.GolemMinigunEvents;
 import io.github.heatwaveqc.traders.vengeance.runtime.GolemRocketTypes;
 import io.github.heatwaveqc.traders.vengeance.network.GolemVisualPayload;
 import io.github.heatwaveqc.traders.vengeance.runtime.HeroPardonEvents;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.common.NeoForge;
@@ -20,9 +21,11 @@ public final class TradersVengeance {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
     public TradersVengeance(IEventBus modBus) {
+        PardonScroll.register(modBus);
         NpcPistolSounds.register(modBus);
         GolemRocketTypes.register(modBus);
         NeoForge.EVENT_BUS.addListener(VendettaEvents::onDeath);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, true, VendettaEvents::onIllagerDrops);
         NeoForge.EVENT_BUS.addListener(VendettaEvents::onGuardianDamageCheck);
         NeoForge.EVENT_BUS.addListener(VendettaEvents::onDefenderHurt);
         NeoForge.EVENT_BUS.addListener(VendettaEvents::onPriestAggro);
