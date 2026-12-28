@@ -131,7 +131,8 @@ public final class VendettaEvents {
         CompoundTag data = mob.getPersistentData();
         java.util.UUID previous = data.hasUUID(LAST_PRIEST_TARGET)
             ? data.getUUID(LAST_PRIEST_TARGET) : null;
-        ServerPlayer player = mob.getTarget() instanceof ServerPlayer target ? target : null;
+        ServerPlayer player = mob.getTarget() instanceof ServerPlayer target
+            && !(target instanceof FakePlayer) ? target : null;
         java.util.UUID current = player == null ? null : player.getUUID();
 
         if (current == null) {

@@ -1,8 +1,6 @@
 package io.github.heatwaveqc.traders.vengeance.runtime;
 
-import io.github.heatwaveqc.traders.vengeance.state.TraderBlacklist;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.Mob;
@@ -27,9 +25,7 @@ public final class WantedRangedAttackGoal extends RangedAttackGoal {
 
     public static boolean mayRetaliate(Mob defender, LivingEntity target) {
         if (defender.level() instanceof ServerLevel world
-            && target instanceof ServerPlayer player
-            && !player.isCreative() && !player.isSpectator()
-            && TraderBlacklist.get(world).contains(player.getUUID())) {
+            && WantedPlayerTargetGoal.isWanted(world, target)) {
             return true;
         }
         return defender instanceof AbstractVillager
