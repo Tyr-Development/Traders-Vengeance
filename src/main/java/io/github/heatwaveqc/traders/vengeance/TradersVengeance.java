@@ -24,8 +24,7 @@ public final class TradersVengeance {
         PardonScroll.register(modBus);
         NpcPistolSounds.register(modBus);
         GolemRocketTypes.register(modBus);
-        NeoForge.EVENT_BUS.addListener(VendettaEvents::onDeath);
-        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, true, VendettaEvents::onIllagerDrops);
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, true, VendettaEvents::onDeathDrops);
         NeoForge.EVENT_BUS.addListener(VendettaEvents::onGuardianDamageCheck);
         NeoForge.EVENT_BUS.addListener(VendettaEvents::onDefenderHurt);
         NeoForge.EVENT_BUS.addListener(VendettaEvents::onPriestAggro);

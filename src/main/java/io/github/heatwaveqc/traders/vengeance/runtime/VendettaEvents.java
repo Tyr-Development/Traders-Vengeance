@@ -26,7 +26,6 @@ import net.minecraft.world.entity.npc.WanderingTrader;
 import net.neoforged.neoforge.event.entity.EntityInvulnerabilityCheckEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
@@ -43,6 +42,7 @@ public final class VendettaEvents {
     private VendettaEvents() {}
 
     public static void accuse(ServerLevel level, ServerPlayer offender, String reason) {
+        if (offender instanceof FakePlayer) return;
         if (TraderBlacklist.get(level).accuse(offender.getUUID())) {
             offender.sendSystemMessage(Component.translatable("message.traders_vengeance.accused",
                 reason, VengeanceRules.SERVICE_GOAL));
@@ -65,37 +65,30 @@ public final class VendettaEvents {
 
     // Death loot runs once after the native death veto and duplicate guard.
     // Suppressing drops (including an empty loot roll) does not undo a kill.
-    public static void onIllagerDrops(LivingDropsEvent event) {
+    public static void onDeathDrops(LivingDropsEvent event) {
         var victim = event.getEntity();
         if (!(victim.level() instanceof ServerLevel level) || !victim.isDeadOrDying()
-            || !(victim instanceof AbstractIllager || victim.getType().is(EntityTypeTags.ILLAGER))
-            || !(event.getSource().getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) {
+            || !(event.getSource().getEntity() instanceof ServerPlayer player)) {
             return;
         }
+        if (victim instanceof WanderingTrader) {
+            accuse(level, player, "killed a wandering trader");
+            return;
+        }
+        if (victim instanceof Villager) {
+            // Vanilla gossip needs a witness. Repeated accusations preserve service progress.
+            accuse(level, player, "killed a villager");
+            return;
+        }
+        if (player instanceof FakePlayer
+            || !(victim instanceof AbstractIllager || victim.getType().is(EntityTypeTags.ILLAGER))) return;
+
         int count = TraderBlacklist.get(level).recordIllagerKill(player.getUUID());
         if (count == VengeanceRules.SERVICE_GOAL) {
             player.sendSystemMessage(Component.translatable("message.traders_vengeance.service_complete", count));
         } else if (count > 0) {
             player.displayClientMessage(Component.translatable("message.traders_vengeance.service",
                 count, VengeanceRules.SERVICE_GOAL), true);
-        }
-    }
-
-    public static void onDeath(LivingDeathEvent event) {
-        if (!(event.getEntity().level() instanceof ServerLevel level)) {
-            return;
-        }
-
-        if (!(event.getSource().getEntity() instanceof ServerPlayer killer)) {
-            return;
-        }
-        if (event.getEntity() instanceof WanderingTrader) {
-            accuse(level, killer, "killed a wandering trader");
-        } else if (event.getEntity() instanceof Villager) {
-            // Vanilla VILLAGER_KILLED gossip is witness-dependent. Preserve the
-            // global vendetta even if the victim was the only villager nearby.
-            // Repeated accusations preserve the current vendetta's service progress.
-            accuse(level, killer, "killed a villager");
         }
     }
 
