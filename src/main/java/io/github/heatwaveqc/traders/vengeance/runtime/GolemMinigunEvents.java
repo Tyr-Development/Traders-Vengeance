@@ -7,7 +7,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.animal.IronGolem;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -36,10 +35,9 @@ public final class GolemMinigunEvents {
             follow.addTransientModifier(new AttributeModifier(RANGE_MODIFIER,
                 MinigunBalance.RANGE - follow.getValue(), AttributeModifier.Operation.ADD_VALUE));
         }
-        GoalSelector goals = golem.goalSelector;
-        if (goals.getAvailableGoals().stream().noneMatch(g -> g.getGoal() instanceof GolemMinigunGoal)) {
+        if (installedGoal(golem) == null) {
             // Vanilla melee remains available as fallback when the minigun cannot engage.
-            goals.addGoal(0, new GolemMinigunGoal(golem));
+            golem.goalSelector.addGoal(0, new GolemMinigunGoal(golem));
         }
     }
     private static GolemMinigunGoal installedGoal(IronGolem golem) {
@@ -80,18 +78,13 @@ public final class GolemMinigunEvents {
     public static void onTick(EntityTickEvent.Post event) {
         if (!(event.getEntity() instanceof IronGolem golem)
                 || !(golem.level() instanceof ServerLevel) || !armed(golem)) return;
-        for (var wrapped : golem.goalSelector.getAvailableGoals()) {
-            if (wrapped.getGoal() instanceof GolemMinigunGoal goal) {
-                boolean wasFiring = goal.firing();
-                boolean wasDeployed = goal.deployed();
-                goal.updateSpin();
-                // Periodic authoritative snapshot also covers players who just began tracking.
-                if (wasFiring != goal.firing() || wasDeployed != goal.deployed() || golem.tickCount % 10 == 0) {
-                    PacketDistributor.sendToPlayersTrackingEntity(golem,
-                        snapshot(golem, goal));
-                }
-                return;
-            }
+        var goal = installedGoal(golem);
+        if (goal == null) return;
+        boolean wasFiring = goal.firing();
+        boolean wasDeployed = goal.deployed();
+        goal.updateSpin();
+        if (wasFiring != goal.firing() || wasDeployed != goal.deployed() || golem.tickCount % 10 == 0) {
+            PacketDistributor.sendToPlayersTrackingEntity(golem, snapshot(golem, goal));
         }
     }
 }

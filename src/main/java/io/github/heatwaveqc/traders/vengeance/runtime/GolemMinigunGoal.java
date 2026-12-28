@@ -44,8 +44,11 @@ public final class GolemMinigunGoal extends Goal {
     }
 
     private boolean allowed(LivingEntity target) {
-        return validTarget(target)
-            && golem.distanceToSqr(target) <= MinigunBalance.RANGE * MinigunBalance.RANGE
+        return validTarget(target) && inRangeAndVisible(target);
+    }
+
+    private boolean inRangeAndVisible(LivingEntity target) {
+        return golem.distanceToSqr(target) <= MinigunBalance.RANGE * MinigunBalance.RANGE
             && golem.getSensing().hasLineOfSight(target);
     }
 
@@ -90,8 +93,9 @@ public final class GolemMinigunGoal extends Goal {
         }
     }
     void updateSpin() {
-        deployed = validTarget(golem.getTarget());
-        boolean trigger = running && allowed(golem.getTarget());
+        LivingEntity target = golem.getTarget();
+        deployed = validTarget(target);
+        boolean trigger = running && deployed && inRangeAndVisible(target);
         if (trigger && spin.speed() == 0F) {
             // CC0 replacement: natural 1.19 s spin-up cue; combat spin timing is unchanged.
             golem.level().playSound(null, golem.blockPosition(), NpcPistolSounds.MINIGUN_SPINUP.get(),
