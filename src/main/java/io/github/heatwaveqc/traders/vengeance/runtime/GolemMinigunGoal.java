@@ -1,6 +1,5 @@
 package io.github.heatwaveqc.traders.vengeance.runtime;
 
-import io.github.heatwaveqc.traders.vengeance.state.TraderBlacklist;
 import java.util.EnumSet;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -9,7 +8,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.animal.IronGolem;
@@ -42,11 +40,7 @@ public final class GolemMinigunGoal extends Goal {
         if (!GolemMinigunEvents.armed(golem) || !(golem.level() instanceof ServerLevel world)
                 || target == null || !target.isAlive() || target.level() != world
                 || target == golem || golem.isAlliedTo(target) || !golem.canAttack(target)) return false;
-        if (target instanceof Player) {
-            return target instanceof ServerPlayer player && !player.isCreative()
-                && !player.isSpectator() && TraderBlacklist.get(world).contains(player.getUUID());
-        }
-        return true;
+        return !(target instanceof Player) || WantedPlayerTargetGoal.isWanted(world, target);
     }
 
     private boolean allowed(LivingEntity target) {

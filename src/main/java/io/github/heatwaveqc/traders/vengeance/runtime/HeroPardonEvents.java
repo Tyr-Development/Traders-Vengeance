@@ -6,6 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffects;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 
 /**
@@ -16,7 +17,7 @@ public final class HeroPardonEvents {
     private HeroPardonEvents() {}
 
     public static void onHeroAwarded(MobEffectEvent.Added event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer
             || !(player.level() instanceof ServerLevel level)
             || !event.getEffectInstance().getEffect().equals(MobEffects.HERO_OF_THE_VILLAGE)) {
             return;
