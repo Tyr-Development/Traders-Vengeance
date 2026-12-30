@@ -7,11 +7,18 @@ Isolated NeoForge 1.21.1 / Java 21 source module, selectively reconciled from dr
 [quick CI run 43885237106](https://github.com/heatwaveqc/Too-Much-Magic-Modpack/actions/runs/43885237106).
 **Not tested in a live pack or game world.** Source synchronization does **not** build or install the `traders_vengeance` first-party JAR in Packwiz. An authorized disposable build is still required.
 
+## Player attribution
+
+Install Tyr Library 0.4.0 or later on both sides. Vengeance runs independently of Progression. For a combined install, use the Progression migration from [#109](https://github.com/Tyr-Development/Tyr-Progression/issues/109). The old Progression hooks disable Library's Drain Life hooks.
+
+On a test server, compare two players, a verified Ars summon, a projectile and both normal and delayed Drain Life. Check villager injury and unwitnessed death, trader death, cave defense and a single illager service credit. Confirm no credit or accusation for a fake player, missing caster, unrelated later damage or a vetoed kill. An actual injury can still count if the victim survives. Check that trade gossip is unchanged.
+
 ## Implemented in source
 - World-global permanent offender UUID list saved via Overworld SavedData.
   The following offense triggers share the same permanent record and admin pardon:
   (1) player kills a wandering trader; (2) a villager receives vanilla
-  `VILLAGER_HURT` or `VILLAGER_KILLED` reputation for a responsible player;
+  `VILLAGER_HURT` or `VILLAGER_KILLED` reputation for a responsible player,
+  or takes actual harm from an attributed attack without a native player cause;
   (3) player deals actual health damage to an iron golem, except when defending
   against an Infinity Cave encounter golem targeting or angry at that player;
   (4) an `irons_spellbooks:priest` takes a player as its current attack target.

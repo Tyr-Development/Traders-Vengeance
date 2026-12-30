@@ -15,7 +15,32 @@ neoForge {
     }
     mods { "${mod_id}" { sourceSet(sourceSets.main) } }
 }
+// Exact tested artifact for development and CI. Players install Library separately.
+def libraryLock = file('dependencies/tyr-library.json')
+def library = new groovy.json.JsonSlurper().parse(libraryLock)
+def artifact = "tyr_library-${library.version}.jar"
+def libraryJar = file(".gradle/tyr-deps/${artifact}")
+def prepareLibrary = tasks.register('prepareTyrLibrary') {
+    inputs.file(libraryLock)
+    outputs.file(libraryJar)
+    doLast {
+        def release = library.release
+        def url = "https://github.com/Tyr-Development/Tyr-Library/releases/download/v${library.version}/${artifact}"
+        if (library.status != 'verified' || !release?.verification_run_id || release.jar_url != url)
+            throw new GradleException('A verified public Tyr Library release is required')
+        byte[] data = libraryJar.isFile() ? libraryJar.bytes :
+            new URI(url).toURL().getBytes(connectTimeout: 20000, readTimeout: 60000)
+        def digest = java.security.MessageDigest.getInstance('SHA-256').digest(data).encodeHex().toString()
+        if (digest != release.jar_sha256 || data.length != release.jar_bytes)
+            throw new GradleException("Unexpected Tyr Library artifact. Check ${libraryJar}")
+        if (!libraryJar.isFile()) {
+            libraryJar.parentFile.mkdirs()
+            libraryJar.bytes = data
+        }
+    }
+}
 dependencies {
+    implementation(files(libraryJar).builtBy(prepareLibrary))
     testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
@@ -24,7 +49,7 @@ tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
     def properties = [
         mod_id: mod_id, mod_name: mod_name, mod_version: mod_version,
-        mod_license: mod_license, neo_version: neo_version,
+        mod_license: mod_license, neo_version: neo_version, tyr_library_version: library.version,
         minecraft_version_range: minecraft_version_range,
         loader_version_range: loader_version_range
     ]
