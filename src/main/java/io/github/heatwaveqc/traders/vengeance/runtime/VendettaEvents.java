@@ -1,6 +1,7 @@
 package io.github.heatwaveqc.traders.vengeance.runtime;
 
 import io.github.heatwaveqc.traders.vengeance.TradersVengeance;
+import io.github.heatwaveqc.tyr.library.combat.DamageAttribution;
 import io.github.heatwaveqc.traders.vengeance.runtime.WantedPlayerTargetGoal;
 import io.github.heatwaveqc.traders.vengeance.runtime.WantedRangedAttackGoal;
 import io.github.heatwaveqc.traders.vengeance.state.TraderBlacklist;
@@ -66,10 +67,11 @@ public final class VendettaEvents {
     // Suppressing drops (including an empty loot roll) does not undo a kill.
     public static void onDeathDrops(LivingDropsEvent event) {
         var victim = event.getEntity();
-        if (!(victim.level() instanceof ServerLevel level) || !victim.isDeadOrDying()
-            || !(event.getSource().getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
+        if (!(victim.level() instanceof ServerLevel level) || !victim.isDeadOrDying()) return;
+        if (!(victim instanceof WanderingTrader || victim instanceof Villager
+            || victim instanceof AbstractIllager || victim.getType().is(EntityTypeTags.ILLAGER))) return;
+        ServerPlayer player = DamageAttribution.resolve(victim, event.getSource()).player();
+        if (player == null) return;
         if (victim instanceof WanderingTrader) {
             accuse(level, player, "killed a wandering trader");
             return;
@@ -79,8 +81,6 @@ public final class VendettaEvents {
             accuse(level, player, "killed a villager");
             return;
         }
-        if (player instanceof FakePlayer
-            || !(victim instanceof AbstractIllager || victim.getType().is(EntityTypeTags.ILLAGER))) return;
 
         int count = TraderBlacklist.get(level).recordIllagerKill(player.getUUID());
         if (count == VengeanceRules.SERVICE_GOAL) {
@@ -91,26 +91,25 @@ public final class VendettaEvents {
         }
     }
 
-    /**
-     * Vanilla's VILLAGER_HURT / VILLAGER_KILLED reputation callbacks are observed
-     * by VillagerReputationMixin. This remaining hook is ONLY for iron golems:
-     * vanilla reputation has GOLEM_KILLED, but no GOLEM_HURT event.
-     *
-     * POST damage avoids treating invulnerable/canceled attacks as new crimes.
-     */
+    /** Native player gossip stays in VillagerReputationMixin. Fill only missing causes on actual hits. */
     public static void onDefenderHurt(LivingDamageEvent.Post event) {
+        var victim = event.getEntity();
         if (!VengeanceRules.isActualHealthDamage(event.getNewDamage())
-            || !(event.getEntity() instanceof IronGolem golem)
-            || !(golem.level() instanceof ServerLevel level)
-            || !(event.getSource().getEntity() instanceof ServerPlayer attacker)) {
+            || !(victim.level() instanceof ServerLevel level)
+            || !(victim instanceof IronGolem || victim instanceof Villager)) return;
+        if (victim instanceof Villager && event.getSource().getEntity() instanceof ServerPlayer) return;
+        ServerPlayer attacker = DamageAttribution.resolve(victim, event.getSource()).player();
+        if (attacker == null) return;
+        if (victim instanceof Villager) {
+            accuse(level, attacker, "hurt a villager");
             return;
         }
-        // Infinity Cave assigns anger on spawn. Retaliation alone never exempts a village guardian.
-        if (isCaveEncounter(golem)
-            && (golem.getTarget() == attacker || golem.isAngryAt(attacker))) {
-            return;
+        // Compare the guardian's anger to the actual practitioner, never to a summon or projectile.
+        if (victim instanceof IronGolem golem) {
+            if (isCaveEncounter(golem)
+                && (golem.getTarget() == attacker || golem.isAngryAt(attacker))) return;
+            accuse(level, attacker, "attacked an iron golem");
         }
-        accuse(level, attacker, "attacked an iron golem");
     }
 
     /**

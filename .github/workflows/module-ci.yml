@@ -16,6 +16,8 @@ jobs:
     with:
       gradle_version: '9.2.1'
       mod_id: traders_vengeance
+      required_dependency_id: tyr_library
+      required_dependency_range: '[0.4.0,)'
       nonbuild_markdown_paths: |
         AGENTS.md
         docs/INTEGRATION-OPERATIONS.md
